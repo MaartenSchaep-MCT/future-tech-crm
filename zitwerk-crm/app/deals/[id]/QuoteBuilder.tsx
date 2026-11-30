@@ -78,7 +78,7 @@ export function QuoteBuilder({
           setFout(null);
           setOpen(true);
         }}
-        className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+        className="btn-primary"
       >
         Maak offerte
       </button>
@@ -86,13 +86,13 @@ export function QuoteBuilder({
   }
 
   return (
-    <section className="space-y-4 rounded-lg border-2 border-zinc-900 bg-white p-4">
-      <h2 className="font-semibold">Offerte opmaken</h2>
+    <section className="card space-y-4 border-2 border-brand p-5">
+      <h2 className="text-lg font-semibold">Offerte opmaken</h2>
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col text-sm">
-          <span className="text-zinc-500">Product</span>
-          <select value={gekozen} onChange={(e) => setGekozen(e.target.value)} className="rounded border px-2 py-1.5 font-sans">
+          <span className="mb-1 text-muted">Product</span>
+          <select value={gekozen} onChange={(e) => setGekozen(e.target.value)} className="field">
             {producten.map((p) => (
               <option key={p.artikelnummer} value={p.artikelnummer}>
                 {p.artikelnummer} — {p.omschrijving} ({formatEuro(p.prijs_excl_btw)})
@@ -101,31 +101,31 @@ export function QuoteBuilder({
           </select>
         </label>
         <label className="flex flex-col text-sm">
-          <span className="text-zinc-500">Aantal</span>
+          <span className="mb-1 text-muted">Aantal</span>
           <input
             type="number"
             min={1}
             step={1}
             value={aantal}
             onChange={(e) => setAantal(e.target.value)}
-            className={`w-24 rounded border px-2 py-1.5 ${isGeldigAantal(nieuwAantal) ? "" : "border-red-500"}`}
+            className={`field w-24 ${isGeldigAantal(nieuwAantal) ? "" : "border-red-500"}`}
           />
         </label>
         <button
           type="button"
           onClick={voegToe}
           disabled={!isGeldigAantal(nieuwAantal)}
-          className="rounded border px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-40"
+          className="btn-secondary"
         >
           Toevoegen
         </button>
       </div>
 
       {lijnen.length === 0 ? (
-        <p className="text-sm text-zinc-500">Nog geen lijnen. Kies een product en een aantal.</p>
+        <p className="text-sm text-muted">Nog geen lijnen. Kies een product en een aantal.</p>
       ) : (
         <table className="w-full text-sm">
-          <thead className="text-left text-zinc-500">
+          <thead className="text-left text-muted">
             <tr>
               <th className="py-1 font-normal">Artikel</th>
               <th className="py-1 font-normal">Omschrijving</th>
@@ -148,7 +148,7 @@ export function QuoteBuilder({
                     value={Number.isNaN(l.aantal) ? "" : l.aantal}
                     onChange={(e) => wijzigAantal(i, e.target.value)}
                     aria-label={`Aantal ${l.omschrijving}`}
-                    className={`w-20 rounded border px-2 py-1 text-right ${
+                    className={`field w-20 px-2 py-1 text-right ${
                       isGeldigAantal(l.aantal) ? "" : "border-red-500"
                     }`}
                   />
@@ -161,7 +161,7 @@ export function QuoteBuilder({
                   <button
                     type="button"
                     onClick={() => setLijnen((h) => h.filter((_, j) => j !== i))}
-                    className="text-xs text-red-700 hover:underline"
+                    className="rounded-full px-2 py-0.5 text-xs text-red-700 hover:bg-red-50"
                   >
                     Verwijder
                   </button>
@@ -180,11 +180,11 @@ export function QuoteBuilder({
           type="button"
           onClick={opslaan}
           disabled={bezig}
-          className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+          className="btn-primary"
         >
           {bezig ? "Opslaan…" : "Offerte opslaan"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded border px-4 py-2 text-sm hover:bg-zinc-100">
+        <button type="button" onClick={() => setOpen(false)} className="btn-secondary">
           Annuleren
         </button>
       </div>

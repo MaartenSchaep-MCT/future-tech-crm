@@ -11,28 +11,28 @@ export function ReminderForm({ dealId }: { dealId: number }) {
     if (state.ok) formRef.current?.reset();
   }, [state]);
 
-  const rand = (fout?: boolean) => (fout ? "border-red-500" : "");
+  const rand = (fout?: boolean) => (fout ? "border-red-500 focus:border-red-500 focus:ring-red-500/30" : "");
 
   return (
     <form ref={formRef} action={formAction} noValidate className="mt-4 flex flex-wrap items-end gap-2 border-t pt-4">
       <input type="hidden" name="deal_id" value={dealId} />
       <label className="flex flex-col text-sm">
-        <span className="text-zinc-500">Datum</span>
-        <input type="date" name="datum" className={`rounded border px-2 py-1.5 ${rand(state.velden?.datum)}`} />
+        <span className="mb-1 text-muted">Datum</span>
+        <input type="date" name="datum" className={`field ${rand(state.velden?.datum)}`} />
       </label>
       <label className="flex flex-1 flex-col text-sm">
-        <span className="text-zinc-500">Notitie</span>
+        <span className="mb-1 text-muted">Notitie</span>
         <input
           type="text"
           name="notitie"
           placeholder="bv. Bellen over levertermijn"
-          className={`min-w-48 rounded border px-2 py-1.5 ${rand(state.velden?.notitie)}`}
+          className={`field min-w-48 ${rand(state.velden?.notitie)}`}
         />
       </label>
       <button
         type="submit"
         disabled={bezig}
-        className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+        className="btn-primary"
       >
         Herinnering toevoegen
       </button>

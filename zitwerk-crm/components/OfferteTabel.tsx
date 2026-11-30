@@ -7,7 +7,7 @@ export type TabelLijn = { artikelnummer: string; omschrijving: string; aantal: n
 export function OfferteTabel({ lijnen }: { lijnen: TabelLijn[] }) {
   return (
     <table className="w-full text-sm">
-      <thead className="text-left text-zinc-500">
+      <thead className="text-left text-muted">
         <tr>
           <th className="py-1 font-normal">Artikel</th>
           <th className="py-1 font-normal">Omschrijving</th>
@@ -37,7 +37,7 @@ export function Totalen({ lijnen, kolommen, extra = 0 }: { lijnen: Lijn[]; kolom
   const t = calcTotals(lijnen);
   const rij = (label: string, bedrag: number, vet = false) => (
     <tr className={vet ? "font-semibold" : ""}>
-      <td colSpan={kolommen - 1} className="py-1 text-right text-zinc-600">
+      <td colSpan={kolommen - 1} className="py-1 text-right text-muted">
         {label}
       </td>
       <td className="py-1 text-right tabular-nums">{formatEuro(bedrag)}</td>

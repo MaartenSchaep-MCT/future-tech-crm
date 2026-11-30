@@ -1,3 +1,3 @@
 export function Laden() {
-  return <p className="text-sm text-zinc-500">Laden…</p>;
+  return <p className="text-sm text-muted">Laden…</p>;
 }
