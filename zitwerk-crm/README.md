@@ -35,4 +35,5 @@ Next.js 16 (App Router, Cache Components) + Supabase. **Demo only:** geen auth, 
 - `scripts/seed.ts` — CSV-import + opkuisrapport
 - `lib/` — Supabase-client, dedupe, btw-totalen, datumlogica (pure functies met `*.test.ts`)
 - `app/actions.ts` — server actions: offerte opslaan, herinnering toevoegen/afronden
-- `openspec/changes/zitwerk-crm-demo/` — voorstel, specs, design en taken
+- `openspec/changes/archive/2026-11-30-zitwerk-crm-demo/` — voorstel, specs, design en taken van de demo
+- `openspec/changes/` — geplande uitbreidingen (voorstel A uit de offerte)
