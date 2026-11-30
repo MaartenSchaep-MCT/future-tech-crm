@@ -1,69 +1,143 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { supabase } from "@/lib/supabase";
+import { bucket, endOfWeek, todayBrussels, type Bucket } from "@/lib/dates";
+import { formatDatum } from "@/lib/format";
+import type { Herinnering } from "@/lib/types";
+import { AfgerondKnop } from "@/components/AfgerondKnop";
+import { Laden } from "@/components/Laden";
+import { PageBand } from "@/components/PageBand";
+import { Container } from "@/components/Container";
 
-export default function Home() {
+type DashboardHerinnering = Herinnering & {
+  offertes: { omschrijving: string; bedrijven: { naam: string } | null } | null;
+};
+
+// Full class strings so Tailwind's scanner picks them up.
+const SECTIES: { bucket: Bucket; id: string; titel: string; kleur: { dot: string; pill: string } }[] = [
+  {
+    bucket: "achterstallig",
+    id: "achterstallig",
+    titel: "Achterstallig",
+    kleur: { dot: "bg-red-500", pill: "bg-red-50 text-red-700" },
+  },
+  {
+    bucket: "vandaag",
+    id: "vandaag",
+    titel: "Vandaag",
+    kleur: { dot: "bg-brand", pill: "bg-brand/25 text-ink" },
+  },
+  {
+    bucket: "deze_week",
+    id: "deze-week",
+    titel: "Deze week",
+    kleur: { dot: "bg-brand-blue", pill: "bg-brand-blue/20 text-ink" },
+  },
+];
+
+export default function DashboardPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <Suspense
+      fallback={
+        <>
+          <PageBand>
+            <h1 className="text-4xl font-medium md:text-5xl">Dashboard</h1>
+          </PageBand>
+          <Container>
+            <Laden />
+          </Container>
+        </>
+      }
+    >
+      <Dashboard />
+    </Suspense>
+  );
+}
+
+async function Dashboard() {
+  await connection();
+  const vandaag = todayBrussels();
+  const { data, error } = await supabase
+    .from("herinneringen")
+    .select("*, offertes(omschrijving, bedrijven(naam))")
+    .eq("done", false)
+    .lte("datum", endOfWeek(vandaag))
+    .order("datum");
+  if (error) throw new Error(error.message);
+  const items = (data ?? []) as DashboardHerinnering[];
+  const secties = SECTIES.map((s) => ({ ...s, lijst: items.filter((h) => bucket(h.datum, vandaag) === s.bucket) }));
+
+  return (
+    <>
+      <PageBand>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h1 className="text-4xl font-medium md:text-5xl">Dashboard</h1>
+          <p className="text-ink/75">
+            Vandaag: <span className="font-semibold text-ink">{formatDatum(vandaag)}</span>
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {secties.map((s) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                className="flex items-center justify-between rounded-[15px] bg-white/90 px-5 py-4 transition-colors hover:bg-white"
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <span aria-hidden className={`size-2.5 rounded-full ${s.kleur.dot}`} />
+                  {s.titel}
+                </span>
+                <span className="font-heading text-3xl font-medium tabular-nums">{s.lijst.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </PageBand>
+
+      <Container>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+          {secties.map((s) => (
+            <section key={s.id} id={s.id} className="card scroll-mt-6 p-6">
+              <h2 className="mb-3 flex items-center gap-2 text-xl font-medium">
+                <span aria-hidden className={`size-2.5 rounded-full ${s.kleur.dot}`} />
+                {s.titel}
+                <span
+                  className={`ml-auto rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${s.kleur.pill}`}
+                >
+                  {s.lijst.length}
+                </span>
+              </h2>
+              {s.lijst.length === 0 ? (
+                <p className="text-sm text-muted">Geen herinneringen</p>
+              ) : (
+                <ul className="divide-y text-sm">
+                  {s.lijst.map((h) => {
+                    const kop = `${h.offertes?.bedrijven?.naam ?? "—"} · ${h.offertes?.omschrijving ?? ""}`;
+                    return (
+                      <li key={h.id} className="flex items-start gap-3 py-3">
+                        <Link href={`/deals/${h.deal_id}`} className="group min-w-0 flex-1">
+                          <span className="block text-xs tabular-nums text-muted">{formatDatum(h.datum)}</span>
+                          <span className="block truncate" title={kop}>
+                            <span className="font-bold decoration-brand decoration-2 underline-offset-2 group-hover:underline">
+                              {h.offertes?.bedrijven?.naam ?? "—"}
+                            </span>
+                            <span className="text-muted"> · {h.offertes?.omschrijving}</span>
+                          </span>
+                          <span className="mt-0.5 block text-ink/80">{h.notitie}</span>
+                        </Link>
+                        <div className="shrink-0">
+                          <AfgerondKnop id={h.id} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          ))}
         </div>
-      </main>
-    </div>
+      </Container>
+    </>
   );
 }
